@@ -3,6 +3,7 @@ import { api, setToken, getToken } from './lib/api.js'
 import { LoginPage } from './pages/LoginPage'
 import { SoloPage } from './pages/SoloPage'
 import { StatsPage } from './pages/StatsPage'
+import { ToastProvider} from "./components/ToastProvider";
 
 export default function App(){
     const [authed, setAuthed] = useState(!!getToken())
@@ -33,32 +34,34 @@ export default function App(){
     }
 
     return (
-        <div className="min-h-full bg-base-200">
-            <div className="navbar bg-base-100 shadow">
-                <div className="flex-1">
-                    <span className="btn btn-ghost text-xl">English Duel</span>
-                </div>
-                <div className="flex-none gap-2 pr-2">
-                    <div className="join">
-                        <button
-                            className={`btn join-item ${view==='solo'?'btn-primary':'btn-ghost'}`}
-                            onClick={()=>setView('solo')}
-                        >
-                            ソロモード
-                        </button>
-                        <button
-                            className={`btn join-item ${view==='stats'?'btn-primary':'btn-ghost'}`}
-                            onClick={()=>setView('stats')}
-                        >
-                            統計
-                        </button>
+        <ToastProvider>
+            <div className="min-h-full bg-base-200">
+                <div className="navbar bg-base-100 shadow">
+                    <div className="flex-1">
+                        <span className="btn btn-ghost text-xl">English Duel</span>
+                    </div>
+                    <div className="flex-none gap-2 pr-2">
+                        <div className="join">
+                            <button
+                                className={`btn join-item ${view==='solo'?'btn-primary':'btn-ghost'}`}
+                                onClick={()=>setView('solo')}
+                            >
+                                ソロモード
+                            </button>
+                            <button
+                                className={`btn join-item ${view==='stats'?'btn-primary':'btn-ghost'}`}
+                                onClick={()=>setView('stats')}
+                            >
+                                統計
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div className="container mx-auto p-4">
-                {view === 'solo' ? <SoloPage /> : <StatsPage />}
+                <div className="container mx-auto p-4">
+                    {view === 'solo' ? <SoloPage /> : <StatsPage />}
+                </div>
             </div>
-        </div>
+        </ToastProvider>
     )
 }

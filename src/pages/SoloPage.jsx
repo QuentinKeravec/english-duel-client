@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { api } from '../lib/api.js'
-import { DifficultySwapEmoji } from '../components/DifficultySwapEmoji.jsx'
-import { RoundCard } from '../components/RoundCard.jsx'
+import { DifficultySwapEmoji } from '../components/DifficultySwapEmoji'
+import { RoundCard } from '../components/RoundCard'
+import { useToast } from "../components/ToastProvider";
 
 export function SoloPage(){
     const [difficulty,setDifficulty] = useState('やさしい') // 'easy' | 'hard'
@@ -20,6 +21,8 @@ export function SoloPage(){
         setMatch(data)
     }
 
+    const { toast } = useToast()
+
     const pick = async (i)=>{
         if(!current) return
         setPicking(true)
@@ -27,6 +30,30 @@ export function SoloPage(){
             const {data} = await api.post(`/rounds/${current.id}/answer`,{ chosen_idx: i })
             setScore(data.total_score ?? (score + data.score_delta))
             setCorrects(prev => prev + (data.correct ? 1 : 0))
+
+            if (Array.isArray(data.unlocked) && data.unlocked.length > 0) {
+                data.unlocked.forEach(a => {
+                    toast({
+                        icon: a.icon || '🏆',
+                        title: a.title || '実績を解除！',
+                        desc: a.description || a.code,
+                        tone: 'success',
+                        ttl: 3500,
+                    })
+                })
+            }
+
+            // toast Level Up
+            if (data.leveled_up) {
+                toast({
+                    icon: '🌟',
+                    title: `レベルアップ！ Lv. ${data.level}`,
+                    desc: `${data.progress.current} / ${data.progress.to_next} XP`,
+                    tone: 'success',
+                    ttl: 4000,
+                })
+            }
+
             return { correct: data.correct, correctIdx: data.correct_idx, score_delta: data.score_delta }
         } finally {
             setPicking(false)
@@ -43,7 +70,7 @@ export function SoloPage(){
                         <h2 className="card-title">ソロモード</h2>
 
                         <div className="flex items-center gap-4">
-                            難易度: <DifficultySwapEmoji value={difficulty} onChange={setDifficulty} />
+                            難易度 <DifficultySwapEmoji value={difficulty} onChange={setDifficulty} />
                         </div>
 
                         <label className="form-control max-w-xs mt-2">
